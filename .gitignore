@@ -1,0 +1,26 @@
+.DS_Store
+node_modules/
+app/dist/
+app/.wrangler/
+.env
+.env.local
+.vscode/
+.claude/
+.superpowers/
+
+# ONNX runtime WASM — regenerated from node_modules by app/scripts/copy-ort.sh
+app/public/ort/
+
+# Design/marketing/research artifacts — kept locally, not published
+mockups/
+research/
+app/mockups/
+app/design-demos/
+
+# Personal notes & tooling
+todos.md
+claude-resume.sh
+readme_claude_script.md
+bunny-hunt-learning-plan.md
+implementation_plan.md
+docs/superpowers/

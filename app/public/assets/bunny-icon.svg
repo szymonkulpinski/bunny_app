@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -16 16 22" role="img" aria-label="bunny">
+  <g fill="#f2d679">
+    <ellipse cx="-2.6" cy="-8.5" rx="1.9" ry="5.2" transform="rotate(-14 -2.6 -8.5)"/>
+    <ellipse cx="2.6" cy="-8.5" rx="1.9" ry="5.2" transform="rotate(14 2.6 -8.5)"/>
+    <circle cx="0" cy="-1" r="4.5"/>
+  </g>
+</svg>

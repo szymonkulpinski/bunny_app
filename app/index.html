@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Bunny Hunt</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="freeze" class="hidden"></canvas>
+      <canvas id="overlay"></canvas>
+      <canvas id="throw-canvas" class="hidden"></canvas>
+
+      <div id="stats" class="hidden"></div>
+      <label id="threshold-label" class="hidden">
+        thr <span id="threshold-value">0.45</span>
+        <input id="threshold" type="range" min="0.1" max="0.9" step="0.05" value="0.45" />
+      </label>
+
+      <!-- Hunt HUD -->
+      <div id="hud" class="hidden">
+        <div id="hud-row">
+          <span class="gf-chip" id="basket-chip">
+            <span id="basket-icon"></span>
+            <span id="basket-count">0/0</span>
+          </span>
+          <span class="gf-chip hidden" id="time-chip">
+            <span class="gf-chip-label">Time</span><span id="time-value">--:--</span>
+          </span>
+          <span class="gf-chip">
+            <span class="gf-chip-label">Score</span><span id="score-value">0</span>
+          </span>
+        </div>
+        <div id="warm-pill" class="hidden">✨ Getting warm…</div>
+        <div id="scan-corner"><span id="scan-dot"></span><span id="scan-fps">– fps</span></div>
+      </div>
+
+      <!-- Freeze & throw -->
+      <div id="throw-ui" class="hidden">
+        <span class="gf-chip" id="frozen-chip"><span id="frozen-dot"></span>Frame frozen</span>
+        <span class="gf-chip" id="throw-pips"><span class="gf-chip-label">Throws</span><span id="pips"></span></span>
+        <div id="speed-meter">
+          <div id="speed-head">
+            <span id="speed-name"></span><span id="speed-val"></span>
+          </div>
+          <div id="speed-track">
+            <span class="speed-notch notch-quick"></span>
+            <span class="speed-notch notch-ontime"></span>
+            <div id="speed-fill"></div>
+          </div>
+        </div>
+        <!-- detection box + label tab, lifted above the meter so it stays crisp when the HUD recedes -->
+        <div id="target-box" class="hidden"><span id="target-tab"></span></div>
+        <div id="swipe-hint">Pull back &amp; release to throw</div>
+        <button id="dismiss-btn">Not a bunny?</button>
+        <button id="restart-btn" class="hidden">↻ Restart throw</button>
+      </div>
+
+      <!-- Catch celebration -->
+      <div id="catch-ui" class="hidden">
+        <div id="confetti"></div>
+        <div id="catch-card">
+          <p id="catch-points"><span class="gf-foil-text">+0</span></p>
+          <div id="catch-breakdown"></div>
+          <hr id="catch-divider" />
+          <div id="trophy-note">Trophy saved to gallery</div>
+        </div>
+        <div id="catch-cta">
+          <button id="catch-next" class="gf-btn-primary">Keep hunting!</button>
+          <div id="cooldown"><span id="cooldown-inner"><span id="cooldown-secs">5</span></span></div>
+        </div>
+      </div>
+
+      <!-- Setup -->
+      <div id="setup-screen">
+        <div id="setup-hero" role="img" aria-label="Bunny">🐰</div>
+        <h1 id="setup-title">Bunny Hunt</h1>
+        <p id="setup-tagline">Hide them well. Hunt them fast.</p>
+        <div class="gf-card">
+          <div class="gf-card-label">Hidden bunnies</div>
+          <div id="stepper">
+            <button id="bunny-minus" class="step-btn" aria-label="Fewer bunnies">−</button>
+            <span id="bunny-count">8</span>
+            <button id="bunny-plus" class="step-btn" aria-label="More bunnies">+</button>
+          </div>
+        </div>
+        <div class="gf-card">
+          <div class="gf-card-label">Your target</div>
+          <select id="target-select"></select>
+        </div>
+        <div class="gf-card">
+          <div class="gf-card-label">Timer</div>
+          <div id="timer-row">
+            <button class="timer-btn" data-min="0">Off</button>
+            <button class="timer-btn" data-min="5">5 min</button>
+            <button class="timer-btn active" data-min="10">10 min</button>
+            <button class="timer-btn" data-min="15">15 min</button>
+          </div>
+        </div>
+        <button id="howto-open" class="howto-btn"><span class="howto-q">?</span> How to play</button>
+        <div id="setup-footer">
+          <button id="start-hunt-btn" class="gf-btn-primary">Start Hunt</button>
+          <div id="load-wrap" class="hidden">
+            <div id="load-row"><span id="load-status">Loading detection model…</span><span id="load-pct">0%</span></div>
+            <div id="load-track"><div id="load-fill"></div></div>
+            <p id="load-note">105 MB · use Wi-Fi · one-time, then runs fully offline</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="results-screen" class="hidden">
+        <h2 id="results-title">Hunt complete!</h2>
+        <div id="results-basket"></div>
+        <p id="results-count">0/0 bunnies</p>
+        <p id="results-score"><span class="gf-foil-text">0</span></p>
+        <div class="gf-card" id="results-breakdown"></div>
+        <div id="gallery-label">Trophy gallery</div>
+        <div id="gallery-grid"></div>
+        <button id="new-hunt-btn" class="gf-btn-primary">New Hunt</button>
+        <div id="lightbox" class="hidden">
+          <img id="lightbox-img" alt="Trophy" />
+          <span id="lightbox-caption"></span>
+        </div>
+      </div>
+
+      <!-- How to play walkthrough -->
+      <div id="howto-overlay" class="hidden">
+        <div class="htp-top">
+          <span id="howto-step" class="htp-step">Step 1 / 5</span>
+          <button id="howto-skip" class="htp-skip">Skip ✕</button>
+        </div>
+        <div id="howto-viewport" class="htp-viewport">
+          <div id="howto-track" class="htp-track">
+
+            <!-- 1 · Pick a target -->
+            <div class="htp-page htp-page--pick" style="left: 0%">
+              <div class="htp-anim">
+                <div id="howto-pick-grid" class="picker-grid">
+                  <div class="pcard locked"><span class="soon">soon</span><span class="lock">🔒</span><span class="pe">🐰</span><span class="pn">Bunny</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">☕</span><span class="pn">Cup</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">🧑</span><span class="pn">Human</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">🧸</span><span class="pn">Teddy</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">⌨️</span><span class="pn">Keyboard</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">📖</span><span class="pn">Book</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">🍷</span><span class="pn">Wine</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">🪴</span><span class="pn">Plant</span></div>
+                  <div class="pcard"><span class="check">✓</span><span class="pe">💻</span><span class="pn">Laptop</span></div>
+                  <div id="howto-pick-finger" class="finger" aria-hidden="true">👆</div>
+                  <div id="howto-pick-ripple" class="ripple" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="htp-title">Hunt almost anything</div>
+              <p class="htp-copy">It started as a hunt for chocolate bunnies — but point your phone at cups, books, even people, and the hunt is on.</p>
+            </div>
+
+            <!-- 2 · Hide -->
+            <div class="htp-page" style="left: 100%">
+              <div class="htp-anim">
+                <div class="scene">
+                  <div class="hide-bunny" aria-hidden="true">🐰</div>
+                  <div class="floor-dot"></div>
+                  <div class="couch"></div>
+                </div>
+              </div>
+              <div class="htp-title">Hide</div>
+              <p class="htp-copy">Have someone hide the targets around the room — behind cushions, up on shelves, anywhere.</p>
+            </div>
+
+            <!-- 3 · Scan -->
+            <div class="htp-page" style="left: 200%">
+              <div class="htp-anim">
+                <div class="room">
+                  <div class="room-furn" style="left: 16px; top: 22px; width: 54px; height: 34px"></div>
+                  <div class="room-furn" style="left: 26px; bottom: 36px; width: 66px; height: 24px"></div>
+                  <div class="scan-critter" aria-hidden="true">🐰</div>
+                  <div class="scan-bbox"><span class="scan-tag">bunny · 0.84</span></div>
+                  <div class="reticle"></div>
+                  <div class="warm-pill pill-warm">🔥 Getting warm…</div>
+                  <div class="warm-pill pill-lock">🎯 Found it!</div>
+                </div>
+              </div>
+              <div class="htp-title">Scan</div>
+              <p class="htp-copy">Sweep your phone to sniff them out — the closer you get, the hotter it glows, until one locks on.</p>
+            </div>
+
+            <!-- 4 · Throw -->
+            <div class="htp-page" style="left: 300%">
+              <div class="htp-anim">
+                <div class="pitch">
+                  <svg class="arc-svg" viewBox="0 0 220 220">
+                    <path d="M110 196 Q 58 100 110 61" fill="none" stroke="rgba(154, 147, 176,0.4)" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" />
+                  </svg>
+                  <div class="target-ring"><div class="bullseye"></div></div>
+                  <div class="basket-fly">🧺</div>
+                  <div class="throw-finger">👆</div>
+                </div>
+              </div>
+              <div class="htp-title">Throw</div>
+              <p class="htp-copy">Lock on and the frame freezes. Pull the basket back and release to lob it — you get three tries.</p>
+            </div>
+
+            <!-- 5 · Snare -->
+            <div class="htp-page" style="left: 400%">
+              <div class="htp-anim">
+                <div class="snare-stage">
+                  <div class="snare-goal"></div>
+                  <div class="snare-loop"></div>
+                  <div class="tap-finger">👆</div>
+                  <div class="snare-bar"><div class="snare-fill"></div></div>
+                </div>
+              </div>
+              <div class="htp-title">Snare</div>
+              <p class="htp-copy">Other targets drop a loop instead. Tap fast to cinch it tight before the timer runs out.</p>
+            </div>
+
+            <!-- 6 · Score -->
+            <div class="htp-page" style="left: 500%">
+              <div class="htp-anim">
+                <div class="score-stage">
+                  <div id="howto-confetti"></div>
+                  <div class="score-num"><span id="howto-score" class="gf-foil-text">+0</span></div>
+                  <div class="score-chips">
+                    <div class="score-chip"><span>⚡ Lightning</span><b>+100</b></div>
+                    <div class="score-chip"><span>🎯 Bullseye</span><b>+50</b></div>
+                    <div class="score-chip"><span>🧺 First throw</span><b>+50</b></div>
+                  </div>
+                </div>
+              </div>
+              <div class="htp-title">Score</div>
+              <p class="htp-copy">Be quick, hit the bullseye, and land it on the first throw to stack up big bonus points.</p>
+            </div>
+
+          </div>
+        </div>
+        <div class="htp-bottom">
+          <div id="howto-dots" class="htp-dots">
+            <div class="htp-dot on"></div>
+            <div class="htp-dot"></div>
+            <div class="htp-dot"></div>
+            <div class="htp-dot"></div>
+            <div class="htp-dot"></div>
+            <div class="htp-dot"></div>
+          </div>
+          <button id="howto-next" class="htp-next">→</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
