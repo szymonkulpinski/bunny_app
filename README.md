@@ -4,6 +4,20 @@ A browser game that hunts (virtual) bunnies with a real object-detection model. 
 
 **Live demo:** https://bunny-hunt.skulp.workers.dev (open on a phone, camera required)
 
+<p align="center">
+  <img src="docs/media/start-screen.png" alt="Start screen: pick number of hidden targets, target class and timer" width="270">
+  &nbsp;&nbsp;
+  <img src="docs/media/frozen-aim.png" alt="Aiming at a detected cup with a frozen frame and speed bonus" width="270">
+</p>
+
+## How it plays
+
+Hide everyday objects (cups, books, shoes) around the room, then hunt them with the camera. When the model detects your target, the frame freezes so you can aim, then pull back and release to throw. Faster finds earn a speed bonus.
+
+<p align="center">
+  <img src="docs/media/howto.gif" alt="20-second gameplay tutorial" width="270">
+</p>
+
 ## Tech stack
 
 - [Vite](https://vite.dev) + TypeScript for the app itself
